@@ -21,7 +21,7 @@ export default function LoginPage() {
         <Card.Title>Connexion</Card.Title>
         {error && <Alert variant="danger">{error}</Alert>}
         <form onSubmit={handleSubmit((data) => dispatch(login(data)))}>
-          <Field label="Pseudo ou email" name="identifier" register={register} errors={errors}
+          <Field label="Pseudo ou email" name="login" register={register} errors={errors}
             rules={{ required: 'Champ requis' }} />
           <Field label="Mot de passe" name="password" type="password" register={register} errors={errors}
             rules={{ required: 'Champ requis' }} />

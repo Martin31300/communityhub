@@ -7,7 +7,7 @@ export const fetchContacts = makeThunk('contacts/fetch', () => api(EP.contacts))
 export const addContact = makeThunk('contacts/add', (pseudo) => api(EP.contacts, { method: 'POST', body: { pseudo } }));
 // status : 'accepted' ou 'refused'
 export const answerContact = makeThunk('contacts/answer', ({ id, status }) =>
-  api(`${EP.contacts}/${id}`, { method: 'PATCH', body: { status } })
+  api(`${EP.contacts}${id}`, { method: 'PATCH', body: { status } })
 );
 
 const contactsSlice = createSlice({

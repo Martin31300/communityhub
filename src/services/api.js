@@ -3,14 +3,14 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 // Chemins de l'API regroupés ici : un seul endroit à ajuster si besoin
 export const EP = {
-  register: '/auth/register',
-  login: '/auth/login',
-  me: '/users/me',
+  register: '/auth/register.php',
+  login: '/auth/login.php',
+  me: '/users/me.php',
   contactForm: '/contact',
-  premium: '/payments/premium',
-  skills: '/skills',
-  contacts: '/contacts',
-  messages: '/messages',
+  premium: '/payments/',
+  skills: '/skills/',
+  contacts: '/contacts/',
+  messages: '/messages/',
 };
 
 export async function api(path, { method = 'GET', body, query } = {}) {
@@ -36,7 +36,11 @@ export async function api(path, { method = 'GET', body, query } = {}) {
     /* réponse vide ou non JSON */
   }
   if (!res.ok || json?.success === false) {
-    throw new Error(json?.message || `Erreur ${res.status}`);
+    // On ajoute le détail des champs invalides au message (ex. "email : Email invalide")
+    const details = json?.errors && typeof json.errors === 'object'
+      ? Object.entries(json.errors).map(([k, v]) => `${k} : ${v}`).join(' · ')
+      : '';
+    throw new Error([json?.message || `Erreur ${res.status}`, details].filter(Boolean).join(' — '));
   }
   return json?.data ?? json;
 }

@@ -6,7 +6,7 @@ import Field from '../components/common/Field';
 import { addContact, answerContact, fetchContacts } from '../features/contacts/contactsSlice';
 import { sendMessage } from '../features/messages/messagesSlice';
 
-// Forme supposée d'un contact : { id, status, direction, user: { id, username } }
+// Forme supposée d'un contact : { id, status, direction, user: { id, pseudo } }
 export default function ContactsPage() {
   const dispatch = useDispatch();
   const { items, error, info } = useSelector((s) => s.contacts);
@@ -58,7 +58,7 @@ export default function ContactsPage() {
             <ListGroup variant="flush">
               {pending.map((c) => (
                 <ListGroup.Item key={c.id} className="d-flex justify-content-between align-items-center">
-                  {c.user.username}
+                  {c.user.pseudo}
                   <span>
                     <Button size="sm" variant="success" className="me-1" onClick={() => answer(c.id, 'accepted')}>Accepter</Button>
                     <Button size="sm" variant="outline-danger" onClick={() => answer(c.id, 'refused')}>Refuser</Button>
@@ -76,12 +76,12 @@ export default function ContactsPage() {
         <ListGroup className="mb-3">
           {accepted.map((c) => (
             <ListGroup.Item key={c.id} action active={selected?.id === c.id} onClick={() => setSelected(c)}>
-              {c.user.username}
+              {c.user.pseudo}
             </ListGroup.Item>
           ))}
           {items.filter((c) => c.status === 'pending' && c.direction === 'sent').map((c) => (
             <ListGroup.Item key={c.id} disabled>
-              {c.user.username} <Badge bg="secondary">en attente</Badge>
+              {c.user.pseudo} <Badge bg="secondary">en attente</Badge>
             </ListGroup.Item>
           ))}
         </ListGroup>
@@ -89,7 +89,7 @@ export default function ContactsPage() {
         {selected && (
           <Card>
             <Card.Body>
-              <Card.Title>Message à {selected.user.username}</Card.Title>
+              <Card.Title>Message à {selected.user.pseudo}</Card.Title>
               {msg.error && <Alert variant="danger">{msg.error}</Alert>}
               {msg.info && <Alert variant="success">{msg.info}</Alert>}
               <form onSubmit={message.handleSubmit(onSend)}>

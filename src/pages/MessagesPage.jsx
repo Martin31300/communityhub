@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Alert, Card, Form, ListGroup } from 'react-bootstrap';
 import { fetchMessages } from '../features/messages/messagesSlice';
 
-// Forme supposée d'un message : { id, content, created_at, sender: { id, username } }
+// Forme supposée d'un message : { id, content, created_at, sender: { id, pseudo } }
 export default function MessagesPage() {
   const dispatch = useDispatch();
   const { items, loading, error } = useSelector((s) => s.messages);
@@ -12,12 +12,12 @@ export default function MessagesPage() {
 
   useEffect(() => { dispatch(fetchMessages()); }, [dispatch]);
 
-  const senders = useMemo(() => [...new Set(items.map((m) => m.sender?.username))].filter(Boolean), [items]);
+  const senders = useMemo(() => [...new Set(items.map((m) => m.sender?.pseudo))].filter(Boolean), [items]);
 
   // Filtre côté client : texte du message + expéditeur
   const filtered = items.filter(
     (m) =>
-      (!sender || m.sender?.username === sender) &&
+      (!sender || m.sender?.pseudo === sender) &&
       m.content.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -38,7 +38,7 @@ export default function MessagesPage() {
         {filtered.map((m) => (
           <ListGroup.Item key={m.id}>
             <Card.Subtitle className="text-muted mb-1">
-              {m.sender?.username} · {m.created_at}
+              {m.sender?.pseudo} · {m.created_at}
             </Card.Subtitle>
             {m.content}
           </ListGroup.Item>
