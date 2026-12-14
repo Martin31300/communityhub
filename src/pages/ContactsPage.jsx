@@ -6,10 +6,22 @@ import Field from '../components/common/Field';
 import { addContact, answerContact, fetchContacts } from '../features/contacts/contactsSlice';
 import { sendMessage } from '../features/messages/messagesSlice';
 
-// Forme supposée d'un contact : { id, status, direction, user: { id, pseudo } }
+// Forme renvoyée par l'API : { id, requester_id, receiver_id, status, requester_pseudo, receiver_pseudo }
 export default function ContactsPage() {
   const dispatch = useDispatch();
-  const { items, error, info } = useSelector((s) => s.contacts);
+  const { items: raw, error, info } = useSelector((s) => s.contacts);
+  const me = useSelector((s) => s.auth.user);
+  // On calcule le sens de la demande et l'autre personne par rapport à moi
+  const items = raw.map((c) => {
+    const received = c.receiver_id === me.id;
+    return {
+      ...c,
+      direction: received ? 'received' : 'sent',
+      user: received
+        ? { id: c.requester_id, pseudo: c.requester_pseudo }
+        : { id: c.receiver_id, pseudo: c.receiver_pseudo },
+    };
+  });
   const msg = useSelector((s) => s.messages);
   const [selected, setSelected] = useState(null);
 
@@ -32,7 +44,7 @@ export default function ContactsPage() {
   };
 
   const onSend = async ({ content }) => {
-    const res = await dispatch(sendMessage({ receiver_id: selected.user.id, content }));
+    const res = await dispatch(sendMessage({ receiver_id: selected.user.id, message: content }));
     if (res.meta.requestStatus === 'fulfilled') message.reset();
   };
 

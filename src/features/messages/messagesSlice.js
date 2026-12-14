@@ -3,7 +3,7 @@ import { api, EP } from '../../services/api';
 import { makeThunk } from '../../app/makeThunk';
 
 export const fetchMessages = makeThunk('messages/fetch', () => api(EP.messages));
-export const sendMessage = makeThunk('messages/send', (data) => api(EP.messages, { method: 'POST', body: data }));
+export const sendMessage = makeThunk('messages/send', (data) => api(EP.messagesSend, { method: 'POST', body: data }));
 
 const messagesSlice = createSlice({
   name: 'messages',

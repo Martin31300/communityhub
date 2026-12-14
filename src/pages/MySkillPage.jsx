@@ -8,7 +8,10 @@ import { addSkill, fetchMySkills } from '../features/skills/skillsSlice';
 
 export default function MySkillPage() {
   const dispatch = useDispatch();
-  const { items, error } = useSelector((s) => s.skills);
+  const { items: allSkills, error } = useSelector((s) => s.skills);
+  const user = useSelector((s) => s.auth.user);
+  // L'API renvoie les compétences de tout le monde : on garde les miennes
+  const items = allSkills.filter((sk) => sk.user_id === user.id);
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
   const required = { required: 'Champ requis' };
 
@@ -16,7 +19,10 @@ export default function MySkillPage() {
 
   const onSubmit = async (data) => {
     const res = await dispatch(addSkill({ ...data, daily_price: Number(data.daily_price) }));
-    if (res.meta.requestStatus === 'fulfilled') reset();
+    if (res.meta.requestStatus === 'fulfilled') {
+      reset();
+      dispatch(fetchMySkills()); // on recharge la liste depuis l'API
+    }
   };
 
   return (

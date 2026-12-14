@@ -4,10 +4,19 @@ import { makeThunk } from '../../app/makeThunk';
 
 export const fetchContacts = makeThunk('contacts/fetch', () => api(EP.contacts));
 // Demande de contact : le destinataire devra la valider
-export const addContact = makeThunk('contacts/add', (pseudo) => api(EP.contacts, { method: 'POST', body: { pseudo } }));
-// status : 'accepted' ou 'refused'
+// L'API veut un receiver_id : on retrouve l'id à partir du pseudo saisi
+export const addContact = makeThunk('contacts/add', async (pseudo) => {
+  const res = await api(EP.users);
+  const users = res.users ?? res;
+  const target = users.find((u) => u.pseudo?.toLowerCase() === pseudo.trim().toLowerCase());
+  if (!target) throw new Error('Utilisateur introuvable');
+  return api(EP.contactsAdd, { method: 'POST', body: { receiver_id: target.id } });
+});
+// status : 'accepted' ou 'refused' (la route de refus n'est pas confirmée)
 export const answerContact = makeThunk('contacts/answer', ({ id, status }) =>
-  api(`${EP.contacts}${id}`, { method: 'PATCH', body: { status } })
+  status === 'accepted'
+    ? api(EP.contactsAccept, { method: 'POST', body: { id, contact_id: id } })
+    : api(EP.contacts, { method: 'DELETE', body: { id, contact_id: id } })
 );
 
 const contactsSlice = createSlice({

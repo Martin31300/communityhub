@@ -6,17 +6,23 @@ export const EP = {
   register: '/auth/register.php',
   login: '/auth/login.php',
   me: '/users/me.php',
+  users: '/users/',
   contactForm: '/contact',
-  premium: '/payments/',
+  premium: '/payments/premium.php',
   skills: '/skills/',
   contacts: '/contacts/',
   messages: '/messages/',
+  skillsAdd: '/skills/store.php',
+  contactsAdd: '/contacts/store.php',
+  contactsAccept: '/contacts/accept.php',
+  messagesSend: '/messages/send.php',
 };
 
 export async function api(path, { method = 'GET', body, query } = {}) {
   const headers = { 'X-Project-Key': import.meta.env.VITE_PROJECT_KEY };
   const token = localStorage.getItem('token');
-  if (token) headers.Authorization = `Bearer ${token}`;
+  // Le serveur lit le token dans X-Auth-Token (le header Authorization n'arrive pas jusqu'au PHP)
+  if (token) headers['X-Auth-Token'] = token;
 
   let payload;
   if (body instanceof FormData) {
@@ -42,5 +48,6 @@ export async function api(path, { method = 'GET', body, query } = {}) {
       : '';
     throw new Error([json?.message || `Erreur ${res.status}`, details].filter(Boolean).join(' — '));
   }
+  if (json === null) throw new Error('Réponse invalide du serveur');
   return json?.data ?? json;
 }
