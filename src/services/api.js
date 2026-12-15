@@ -16,6 +16,14 @@ export const EP = {
   contactsAdd: '/contacts/store.php',
   contactsAccept: '/contacts/accept.php',
   messagesSend: '/messages/send.php',
+  events: '/events/',
+  eventShow: '/events/show.php',
+  eventsAdd: '/events/store.php',
+  eventRegister: '/events/register.php',
+  eventMessage: '/events/message.php',
+  categories: '/categories/',
+  categoriesAdd: '/categories/store.php',
+  userLike: '/users/like.php',
 };
 
 export async function api(path, { method = 'GET', body, query } = {}) {

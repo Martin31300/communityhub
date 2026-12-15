@@ -20,10 +20,12 @@ export default function MainNavbar() {
         <Navbar.Toggle />
         <Navbar.Collapse>
           <Nav className="me-auto">
+            <Nav.Link as={NavLink} to="/events" end>Événements</Nav.Link>
             <Nav.Link as={NavLink} to="/contact">Contact</Nav.Link>
             {token && <Nav.Link as={NavLink} to="/dashboard">Dashboard</Nav.Link>}
             {user?.is_premium && (
               <>
+                <Nav.Link as={NavLink} to="/events/new">Proposer un event</Nav.Link>
                 <Nav.Link as={NavLink} to="/skills">Compétences</Nav.Link>
                 <Nav.Link as={NavLink} to="/contacts">Contacts</Nav.Link>
                 <Nav.Link as={NavLink} to="/messages">Messages</Nav.Link>
