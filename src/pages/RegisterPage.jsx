@@ -23,7 +23,7 @@ export default function RegisterPage() {
   return (
     <Card className="mx-auto" style={{ maxWidth: 720 }}>
       <Card.Body>
-        <Card.Title>Inscription</Card.Title>
+        <h3>Rejoins la communauté 🚀</h3>
         {error && <Alert variant="danger">{error}</Alert>}
         <form onSubmit={handleSubmit(onSubmit)}>
           <Row>

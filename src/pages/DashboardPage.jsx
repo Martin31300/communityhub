@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Alert, Badge, Button, Card, Col, ListGroup, Row } from 'react-bootstrap';
 import { eventInfo } from '../components/events/eventInfo';
+import { getRegisteredIds } from '../services/registrations';
 import { fetchEvents, likeOrganizer } from '../features/events/eventsSlice';
 
 // Liste d'événements avec un bouton optionnel (ex. "J'aime" l'organisateur)
@@ -33,7 +34,8 @@ export default function DashboardPage() {
 
   // Mes événements = ceux que j'organise ; mes inscriptions = ceux où je suis inscrit
   const isMine = (ev) => String(eventInfo(ev).organizerId) === String(user.id);
-  const isRegistered = (ev) => !!Number(ev.is_registered ?? 0)
+  const myIds = getRegisteredIds(user.id);
+  const isRegistered = (ev) => myIds.includes(Number(ev.id)) || !!Number(ev.is_registered ?? 0)
     || (ev.registrations ?? []).some((r) => String(r.user_id ?? r.id) === String(user.id));
   const now = new Date();
   const isPast = (ev) => (eventInfo(ev).end ?? now) < now;
@@ -54,7 +56,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <h2 className="mb-3">Dashboard</h2>
+      <div className="ch-page-head"><div><h2>Mon dashboard</h2><p>Ton profil, tes événements et tes chiffres.</p></div></div>
       <Card className="mb-4">
         <Card.Body>
           <Card.Title>
@@ -89,9 +91,9 @@ export default function DashboardPage() {
             <Card.Body>
               <Card.Title>Mes statistiques</Card.Title>
               <Row className="text-center mb-3">
-                <Col><div className="fs-3">{mine.length}</div>événements</Col>
-                <Col><div className="fs-3">{participants}</div>inscrits</Col>
-                <Col><div className="fs-3">{revenue.toFixed(2)} €</div>générés (après taxe 10 %)</Col>
+                <Col><div className="ch-stat"><div className="num">{mine.length}</div><small>événements</small></div></Col>
+                <Col><div className="ch-stat"><div className="num">{participants}</div><small>inscrits</small></div></Col>
+                <Col><div className="ch-stat"><div className="num">{revenue.toFixed(2)} €</div><small>générés (après taxe 10 %)</small></div></Col>
               </Row>
               <Button variant="outline-success" disabled={revenue <= 0}
                 onClick={() => setMsg('Demande de paiement envoyée (simulée).')}>

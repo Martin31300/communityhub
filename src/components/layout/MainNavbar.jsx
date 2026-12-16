@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Navbar, Nav, Container, Button } from 'react-bootstrap';
+import { Navbar, Nav, NavDropdown, Container, Button } from 'react-bootstrap';
 import { logout } from '../../features/auth/authSlice';
 
 export default function MainNavbar() {
@@ -13,32 +13,46 @@ export default function MainNavbar() {
     navigate('/');
   };
 
+  const initial = (user?.pseudo ?? '?').charAt(0).toUpperCase();
+
   return (
-    <Navbar bg="dark" variant="dark" expand="md">
+    <Navbar expand="lg" className="ch-nav">
       <Container>
-        <Navbar.Brand as={Link} to="/">CommunityHub</Navbar.Brand>
+        <Navbar.Brand as={Link} to="/" className="ch-brand">
+          <span className="ch-logo">C</span> CommunityHub
+        </Navbar.Brand>
         <Navbar.Toggle />
         <Navbar.Collapse>
-          <Nav className="me-auto">
+          <Nav className="me-auto ms-lg-3">
             <Nav.Link as={NavLink} to="/events" end>Événements</Nav.Link>
             <Nav.Link as={NavLink} to="/contact">Contact</Nav.Link>
-            {token && <Nav.Link as={NavLink} to="/dashboard">Dashboard</Nav.Link>}
-            {user?.is_premium && (
-              <>
-                <Nav.Link as={NavLink} to="/events/new">Proposer un event</Nav.Link>
-                <Nav.Link as={NavLink} to="/skills">Compétences</Nav.Link>
-                <Nav.Link as={NavLink} to="/contacts">Contacts</Nav.Link>
-                <Nav.Link as={NavLink} to="/messages">Messages</Nav.Link>
-              </>
-            )}
           </Nav>
-          <Nav>
+          <Nav className="align-items-lg-center gap-1">
             {token ? (
-              <Button variant="outline-light" size="sm" onClick={handleLogout}>Déconnexion</Button>
+              <>
+                {user?.is_premium && (
+                  <Button as={Link} to="/events/new" size="sm" className="me-2">+ Proposer un event</Button>
+                )}
+                <NavDropdown align="end" title={<><span className="ch-avatar">{initial}</span>{user?.pseudo ?? 'Mon espace'}</>}>
+                  <NavDropdown.Item as={Link} to="/dashboard">📊 Dashboard</NavDropdown.Item>
+                  {user?.is_premium ? (
+                    <>
+                      <NavDropdown.Item as={Link} to="/skills">🛠️ Compétences</NavDropdown.Item>
+                      <NavDropdown.Item as={Link} to="/contacts">👥 Contacts</NavDropdown.Item>
+                      <NavDropdown.Item as={Link} to="/messages">💬 Messages</NavDropdown.Item>
+                    </>
+                  ) : (
+                    <NavDropdown.Item as={Link} to="/premium">⭐ Passer premium</NavDropdown.Item>
+                  )}
+                  <NavDropdown.Item as={Link} to="/admin/categories">🏷️ Catégories (admin)</NavDropdown.Item>
+                  <NavDropdown.Divider />
+                  <NavDropdown.Item onClick={handleLogout}>Déconnexion</NavDropdown.Item>
+                </NavDropdown>
+              </>
             ) : (
               <>
                 <Nav.Link as={NavLink} to="/login">Connexion</Nav.Link>
-                <Nav.Link as={NavLink} to="/register">Inscription</Nav.Link>
+                <Button as={Link} to="/register" size="sm">Inscription</Button>
               </>
             )}
           </Nav>

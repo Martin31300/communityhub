@@ -22,7 +22,7 @@ export default function ContactPage() {
   return (
     <Card className="mx-auto" style={{ maxWidth: 560 }}>
       <Card.Body>
-        <Card.Title>Nous contacter</Card.Title>
+        <h3>Une question ? Écris-nous ✉️</h3>
         {status && <Alert variant={status.ok ? 'success' : 'danger'}>{status.text}</Alert>}
         <form onSubmit={handleSubmit(onSubmit)}>
           <Field label="Nom & prénom" name="name" register={register} errors={errors} rules={required} />

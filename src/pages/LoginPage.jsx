@@ -16,18 +16,18 @@ export default function LoginPage() {
   useEffect(() => { if (token) navigate('/dashboard'); }, [token, navigate]);
 
   return (
-    <Card className="mx-auto" style={{ maxWidth: 420 }}>
+    <div className="ch-auth"><Card>
       <Card.Body>
-        <Card.Title>Connexion</Card.Title>
+        <h3>Bon retour 👋</h3>
         {error && <Alert variant="danger">{error}</Alert>}
         <form onSubmit={handleSubmit((data) => dispatch(login(data)))}>
           <Field label="Pseudo ou email" name="login" register={register} errors={errors}
             rules={{ required: 'Champ requis' }} />
           <Field label="Mot de passe" name="password" type="password" register={register} errors={errors}
             rules={{ required: 'Champ requis' }} />
-          <Button type="submit" disabled={loading}>Se connecter</Button>
+          <Button type="submit" disabled={loading} className="w-100">Se connecter</Button>
         </form>
       </Card.Body>
-    </Card>
+    </Card></div>
   );
 }

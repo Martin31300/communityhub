@@ -28,7 +28,7 @@ export default function PremiumPage() {
   return (
     <Card className="mx-auto" style={{ maxWidth: 460 }}>
       <Card.Body>
-        <Card.Title>Passer premium</Card.Title>
+        <h3>Passe premium ⭐</h3>
         <Alert variant="info">Paiement Stripe simulé : aucune vraie carte n'est débitée.</Alert>
         {error && <Alert variant="danger">{error}</Alert>}
         <form onSubmit={handleSubmit(onSubmit)}>

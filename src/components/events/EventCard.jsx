@@ -1,26 +1,29 @@
 import { Link } from 'react-router-dom';
-import { Badge, Card } from 'react-bootstrap';
+import { Card } from 'react-bootstrap';
 import { eventInfo } from './eventInfo';
+import { coverEmoji, coverStyle } from './eventCover';
 
 // Carte d'un événement dans la liste (style e-boutique)
 export default function EventCard({ event }) {
   const e = eventInfo(event);
   return (
-    <Card className="h-100">
-      {e.image && <Card.Img variant="top" src={e.image} style={{ height: 160, objectFit: 'cover' }} />}
+    <Card className="ch-event">
+      <div className="ch-event-cover" style={coverStyle(event, e.image)}>
+        {coverEmoji(event, e.image)}
+        <span className="ch-price">{e.paid ? `${e.price} €` : 'Gratuit'}</span>
+      </div>
       <Card.Body className="d-flex flex-column">
-        <Card.Title as="h5">{e.name}</Card.Title>
-        <div className="mb-2">
-          <Badge bg="secondary" className="me-1">{e.online ? 'Distanciel' : 'Présentiel'}</Badge>
-          <Badge bg={e.paid ? 'warning' : 'success'} text={e.paid ? 'dark' : undefined}>
-            {e.paid ? `${e.price} €` : 'Gratuit'}
-          </Badge>
+        <div className="mb-2 d-flex gap-2 flex-wrap">
+          <span className="ch-chip">{e.online ? '💻 Distanciel' : '📍 Présentiel'}</span>
+          {event.category_name && <span className="ch-chip">{event.category_name}</span>}
         </div>
-        <Card.Text className="small text-muted">
-          Du {e.start?.toLocaleDateString('fr-FR')} au {e.end?.toLocaleDateString('fr-FR')}
+        <Card.Title as="h5">{e.name}</Card.Title>
+        <Card.Text className="text-muted flex-grow-1">
+          {e.intro.slice(0, 90)}{e.intro.length > 90 ? '…' : ''}
         </Card.Text>
-        <Card.Text className="flex-grow-1">{e.intro.slice(0, 100)}{e.intro.length > 100 ? '…' : ''}</Card.Text>
-        <Link to={`/events/${event.id}`} className="btn btn-primary btn-sm mt-auto">Voir le détail</Link>
+        <div className="ch-meta mb-1">📅 {e.start?.toLocaleDateString('fr-FR')} → {e.end?.toLocaleDateString('fr-FR')}</div>
+        <div className="ch-meta mb-3">👥 {e.count}{e.max ? ` / ${e.max}` : ''} participants</div>
+        <Link to={`/events/${event.id}`} className="btn btn-primary btn-sm stretched-link">Voir le détail</Link>
       </Card.Body>
     </Card>
   );

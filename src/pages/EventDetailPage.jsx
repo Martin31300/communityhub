@@ -4,6 +4,8 @@ import { Link, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Alert, Badge, Button, Card, Form, ListGroup, Modal, Spinner } from 'react-bootstrap';
 import { eventInfo } from '../components/events/eventInfo';
+import { coverEmoji, coverStyle } from '../components/events/eventCover';
+import { getRegisteredIds, markRegistered } from '../services/registrations';
 import { fetchEvent, postEventMessage, registerToEvent } from '../features/events/eventsSlice';
 
 const FEE = 0.1; // taxe du site : 10 %
@@ -16,7 +18,7 @@ export default function EventDetailPage() {
   const [info, setInfo] = useState(null);
   const [err, setErr] = useState(null);
   const [showPay, setShowPay] = useState(false);
-  const [registered, setRegistered] = useState(false);
+  const [justRegistered, setJustRegistered] = useState(false);
   const [hidden, setHidden] = useState([]); // messages masqués en attente de l'admin
   const { register, handleSubmit, reset } = useForm();
 
@@ -26,6 +28,7 @@ export default function EventDetailPage() {
   if (!ev || String(ev.id) !== String(id)) return error ? <Alert variant="danger">{error}</Alert> : null;
 
   const e = eventInfo(ev);
+  const registered = justRegistered || (user && getRegisteredIds(user.id).includes(Number(id)));
   const isOrganizer = user && String(e.organizerId) === String(user.id);
   const messages = (ev.messages ?? []).filter((m) => !hidden.includes(m.id) && !Number(m.is_pending_deletion ?? 0));
   const reload = () => dispatch(fetchEvent(id));
@@ -42,8 +45,8 @@ export default function EventDetailPage() {
       if (res.meta.requestStatus === 'fulfilled' || !String(res.payload).includes('payment_method')) break;
     }
     setShowPay(false);
-    if (res.meta.requestStatus === 'fulfilled') { setInfo('Inscription enregistrée !'); setRegistered(true); reload(); }
-    else if (String(res.payload).includes('déjà inscrit')) { setInfo('Tu es déjà inscrit à cet événement.'); setRegistered(true); }
+    if (res.meta.requestStatus === 'fulfilled') { setInfo('Inscription enregistrée !'); markRegistered(user.id, id); setJustRegistered(true); reload(); }
+    else if (String(res.payload).includes('déjà inscrit')) { setInfo('Tu es déjà inscrit à cet événement.'); markRegistered(user.id, id); setJustRegistered(true); }
     else setErr(res.payload);
   };
 
@@ -64,9 +67,9 @@ export default function EventDetailPage() {
 
   return (
     <>
-      <Link to="/events">← Retour</Link>
+      <Link to="/events" className="fw-semibold text-decoration-none">← Tous les événements</Link>
       <Card className="my-3">
-        {e.image && <Card.Img variant="top" src={e.image} style={{ maxHeight: 260, objectFit: 'cover' }} />}
+        <div className="ch-event-cover ch-detail-cover" style={coverStyle(ev, e.image)}>{coverEmoji(ev, e.image)}</div>
         <Card.Body>
           <Card.Title as="h3">{e.name}</Card.Title>
           <div className="mb-2">
@@ -81,6 +84,7 @@ export default function EventDetailPage() {
 
           {info && <Alert variant="success">{info}</Alert>}
           {err && <Alert variant="danger">{err}</Alert>}
+          {registered && !info && <Alert variant="success">Tu es inscrit à cet événement.</Alert>}
 
           {user?.is_premium && !isOrganizer && !registered && (
             e.full ? <Alert variant="secondary" className="mb-0">Cet événement est complet.</Alert>
@@ -93,7 +97,7 @@ export default function EventDetailPage() {
         </Card.Body>
       </Card>
 
-      <h5>Messages</h5>
+      <h5 className="mt-4">💬 Discussion</h5>
       <ListGroup className="mb-3">
         {messages.length === 0 && <ListGroup.Item className="text-muted">Aucun message.</ListGroup.Item>}
         {messages.map((m) => (
