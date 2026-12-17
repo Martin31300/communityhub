@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Card } from 'react-bootstrap';
 import Field from '../components/common/Field';
 import { addEvent, fetchCategories } from '../features/events/eventsSlice';
+import { toast } from '../components/common/toast';
 
 export default function EventFormPage() {
   const dispatch = useDispatch();
@@ -12,7 +13,7 @@ export default function EventFormPage() {
   const [error, setError] = useState(null);
   const categories = useSelector((s) => s.events.categories);
   useEffect(() => { dispatch(fetchCategories()); }, [dispatch]);
-  const { register, handleSubmit, watch, formState: { errors } } = useForm({ defaultValues: { mode: 'onsite', pricing: 'free' } });
+  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({ defaultValues: { mode: 'onsite', pricing: 'free' } });
   const required = { required: 'Champ requis' };
   const paid = watch('pricing') === 'paid';
   const start = watch('start_date');
@@ -32,7 +33,7 @@ export default function EventFormPage() {
       introduction: d.introduction,
     };
     const res = await dispatch(addEvent(body));
-    if (res.meta.requestStatus === 'fulfilled') navigate('/events');
+    if (res.meta.requestStatus === 'fulfilled') { toast('Événement publié !'); navigate('/events'); }
     else setError(res.payload);
   };
 
@@ -61,13 +62,14 @@ export default function EventFormPage() {
               rules={{ ...required, min: { value: 0.01, message: 'Prix positif' } }} />
           )}
           <Field label="Nombre maximum de participants" name="max_participants" type="number" register={register} errors={errors}
-            rules={{ ...required, min: { value: 1, message: 'Au moins 1' } }} />
-          <Field label="Date de début" name="start_date" type="date" register={register} errors={errors} rules={required} />
+            rules={{ ...required, min: { value: 1, message: 'Au moins 1' }, validate: (v) => Number.isInteger(Number(v)) || 'Nombre entier' }} />
+          <Field label="Date de début" name="start_date" type="date" register={register} errors={errors}
+            rules={{ ...required, validate: (v) => v >= new Date().toISOString().slice(0, 10) || 'La date ne peut pas être dans le passé' }} />
           <Field label="Date de fin" name="end_date" type="date" register={register} errors={errors}
-            rules={{ ...required, validate: (v) => v !== start || 'La fin ne peut pas être le même jour que le début' }} />
+            rules={{ ...required, validate: (v) => v !== start ? (v > start || 'La fin doit être après le début') : 'La fin ne peut pas être le même jour que le début' }} />
           <Field label="Image (URL, optionnel)" name="image" register={register} errors={errors} />
           <Field label="Introduction" name="introduction" as="textarea" rows={4} register={register} errors={errors} rules={required} />
-          <Button type="submit">Publier</Button>
+          <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Publication…' : 'Publier'}</Button>
         </form>
       </Card.Body>
     </Card>

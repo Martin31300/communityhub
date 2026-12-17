@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Alert, Badge, Button, Card, Form, ListGroup, Modal, Spinner } from 'react-bootstrap';
 import { eventInfo } from '../components/events/eventInfo';
 import { coverEmoji, coverStyle } from '../components/events/eventCover';
+import { toast } from '../components/common/toast';
 import { getRegisteredIds, markRegistered } from '../services/registrations';
 import { fetchEvent, postEventMessage, registerToEvent } from '../features/events/eventsSlice';
 
@@ -45,7 +46,7 @@ export default function EventDetailPage() {
       if (res.meta.requestStatus === 'fulfilled' || !String(res.payload).includes('payment_method')) break;
     }
     setShowPay(false);
-    if (res.meta.requestStatus === 'fulfilled') { setInfo('Inscription enregistrée !'); markRegistered(user.id, id); setJustRegistered(true); reload(); }
+    if (res.meta.requestStatus === 'fulfilled') { toast('Inscription enregistrée !'); setInfo('Inscription enregistrée !'); markRegistered(user.id, id); setJustRegistered(true); reload(); }
     else if (String(res.payload).includes('déjà inscrit')) { setInfo('Tu es déjà inscrit à cet événement.'); markRegistered(user.id, id); setJustRegistered(true); }
     else setErr(res.payload);
   };
@@ -53,8 +54,8 @@ export default function EventDetailPage() {
   const send = async (d) => {
     setErr(null);
     const res = await dispatch(postEventMessage({ event_id: Number(id), message: d.message }));
-    if (res.meta.requestStatus === 'fulfilled') { reset(); reload(); }
-    else setErr(res.payload);
+    if (res.meta.requestStatus === 'fulfilled') { reset(); reload(); toast('Message publié'); }
+    else { setErr(res.payload); toast(res.payload, 'danger'); }
   };
 
   // Modération : l'organisateur demande la suppression, le message disparaît en attendant l'admin

@@ -1,0 +1,20 @@
+CAS D'USAGE - CommunityHub
+==========================
+
+Cas 1 : Léa organise un atelier payant
+1. Léa s'inscrit comme organisatrice et passe premium (paiement simulé).
+2. Elle crée l'événement "Atelier photo" : 15 places, 20 EUR, en présentiel.
+3. Karim le trouve dans la liste (filtre "payant"), s'inscrit et paie
+   (10 % de taxe pour le site).
+4. Quand les 15 places sont prises, l'événement affiche "complet".
+5. Léa et Karim discutent dans le forum sous l'événement.
+
+Cas 2 : Sofia propose ses compétences
+1. Sofia est membre premium : elle ajoute la compétence "Cours de guitare"
+   (prix journalier).
+2. Marc la trouve, envoie une demande de contact.
+3. Sofia accepte : ils s'échangent des messages.
+
+Cas 3 : l'admin gère les catégories
+1. L'admin se connecte et ouvre "Catégories".
+2. Il crée "Musique" et la catégorie devient disponible à la création d'événements.

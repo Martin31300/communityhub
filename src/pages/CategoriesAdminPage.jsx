@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { Alert, Button, Card, ListGroup } from 'react-bootstrap';
 import Field from '../components/common/Field';
+import { toast } from '../components/common/toast';
 import { addCategory, fetchCategories } from '../features/events/eventsSlice';
 
 // Création des catégories d'événements (réservé à l'admin : l'API refuse sinon)
@@ -17,7 +18,7 @@ export default function CategoriesAdminPage() {
   const onSubmit = async (d) => {
     setError(null);
     const res = await dispatch(addCategory({ name: d.name }));
-    if (res.meta.requestStatus === 'fulfilled') { reset(); dispatch(fetchCategories()); }
+    if (res.meta.requestStatus === 'fulfilled') { reset(); dispatch(fetchCategories()); toast('Catégorie créée'); }
     else setError(res.payload);
   };
 
@@ -25,7 +26,11 @@ export default function CategoriesAdminPage() {
     <Card style={{ maxWidth: 520 }} className="mx-auto">
       <Card.Body>
         <Card.Title>Catégories</Card.Title>
-        {error && <Alert variant="danger">{error}</Alert>}
+        {error && (
+          <Alert variant="danger">
+            {String(error).includes('administrateur') ? '🔒 Cette page est réservée aux administrateurs.' : error}
+          </Alert>
+        )}
         <form onSubmit={handleSubmit(onSubmit)}>
           <Field label="Nouvelle catégorie" name="name" register={register} errors={errors} rules={{ required: 'Champ requis' }} />
           <Button type="submit" className="mb-3">Créer</Button>

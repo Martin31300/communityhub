@@ -29,7 +29,8 @@ export default function RegisterPage() {
           <Row>
             <Col md={6}><Field label="Prénom" name="firstname" register={register} errors={errors} rules={required} /></Col>
             <Col md={6}><Field label="Nom" name="lastname" register={register} errors={errors} rules={required} /></Col>
-            <Col md={6}><Field label="Pseudo" name="pseudo" register={register} errors={errors} rules={required} /></Col>
+            <Col md={6}><Field label="Pseudo" name="pseudo" register={register} errors={errors}
+                rules={{ ...required, minLength: { value: 3, message: '3 caractères minimum' } }} /></Col>
             <Col md={6}>
               <Field label="Email" name="email" type="email" register={register} errors={errors}
                 rules={{ ...required, pattern: { value: /^\S+@\S+\.\S+$/, message: 'Email invalide' } }} />
@@ -45,8 +46,10 @@ export default function RegisterPage() {
                 rules={{ ...required, pattern: { value: /^\d{5}$/, message: '5 chiffres' } }} />
             </Col>
             <Col md={8}><Field label="Ville" name="city" register={register} errors={errors} rules={required} /></Col>
-            <Col md={6}><Field label="Téléphone (optionnel)" name="phone" register={register} errors={errors} /></Col>
-            <Col md={6}><Field label="Avatar (URL de l'image, optionnel)" name="avatar" register={register} errors={errors} /></Col>
+            <Col md={6}><Field label="Téléphone (optionnel)" name="phone" register={register} errors={errors}
+                rules={{ pattern: { value: /^[0-9 +().-]{8,15}$/, message: 'Numéro invalide' } }} /></Col>
+            <Col md={6}><Field label="Avatar (URL de l'image, optionnel)" name="avatar" register={register} errors={errors}
+                rules={{ pattern: { value: /^(https?:\/\/\S+)?$/, message: 'URL invalide (http…)' } }} /></Col>
             <Col md={6}>
               <Field label="Statut" name="user_status_id" as="select" register={register} errors={errors}>
                 <option value="1">Utilisateur</option>
@@ -54,7 +57,7 @@ export default function RegisterPage() {
               </Field>
             </Col>
           </Row>
-          <Button type="submit" disabled={loading}>Créer mon compte</Button>
+          <Button type="submit" disabled={loading}>{loading ? 'Création…' : 'Créer mon compte'}</Button>
         </form>
       </Card.Body>
     </Card>

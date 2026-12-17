@@ -1,0 +1,7 @@
+// Exécuté avant chaque fichier de test
+import '@testing-library/jest-dom/vitest';
+import { afterEach } from 'vitest';
+import { cleanup } from '@testing-library/react';
+
+// Démonte les composants rendus entre deux tests
+afterEach(() => cleanup());

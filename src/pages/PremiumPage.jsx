@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Card } from 'react-bootstrap';
 import Field from '../components/common/Field';
+import StripeTestButton from '../components/common/StripeTestButton';
 import { payPremium } from '../features/payments/paymentsSlice';
 import { fetchProfile } from '../features/auth/authSlice';
 
@@ -14,7 +15,14 @@ export default function PremiumPage() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const required = { required: 'Champ requis' };
 
-  if (user.is_premium) return <Alert variant="success">Vous êtes déjà membre premium.</Alert>;
+  if (user.is_premium) {
+    return (
+      <>
+        <Alert variant="success">Vous êtes déjà membre premium.</Alert>
+        <StripeTestButton />
+      </>
+    );
+  }
 
   const onSubmit = async () => {
     // Paiement simulé : les données de carte restent dans le formulaire
@@ -41,6 +49,7 @@ export default function PremiumPage() {
             rules={{ ...required, pattern: { value: /^\d{3}$/, message: '3 chiffres' } }} />
           <Button type="submit" disabled={loading}>Payer</Button>
         </form>
+        <StripeTestButton />
       </Card.Body>
     </Card>
   );

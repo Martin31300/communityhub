@@ -1,0 +1,19 @@
+COMPTE ADMINISTRATEUR - CommunityHub
+====================================
+
+Identifiant (pseudo ou email) : A_REMPLIR
+Mot de passe                  : A_REMPLIR
+
+Role : admin (champ "role" = "admin" dans le profil renvoyé par l'API)
+
+Ce que peut faire un admin
+- Gérer les catégories d'événements (page /admin/categories)
+- Accéder aux pages réservées (route protégée AdminRoute)
+
+Donner les droits admin à une autre personne
+- Le rôle est porté par le compte, côté API. Un admin existant (ou le
+  fournisseur de l'API) passe le champ "role" du membre à "admin".
+- Ensuite, la personne se déconnecte puis se reconnecte : le menu
+  "Catégories" apparaît.
+
+Attention : ne jamais pousser un vrai mot de passe sur un dépôt public.

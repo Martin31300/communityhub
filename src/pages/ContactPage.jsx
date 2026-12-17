@@ -5,7 +5,7 @@ import Field from '../components/common/Field';
 import { api, EP } from '../services/api';
 
 export default function ContactPage() {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
   const [status, setStatus] = useState(null); // { ok, text }
   const required = { required: 'Champ requis' };
 
@@ -29,7 +29,7 @@ export default function ContactPage() {
           <Field label="Sujet" name="subject" register={register} errors={errors} rules={required} />
           <Field label="Message" name="message" as="textarea" rows={5} register={register} errors={errors}
             rules={{ ...required, minLength: { value: 10, message: '10 caractères minimum' } }} />
-          <Button type="submit">Envoyer</Button>
+          <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Envoi…' : 'Envoyer'}</Button>
         </form>
       </Card.Body>
     </Card>
